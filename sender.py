@@ -44,6 +44,17 @@ def read_temp() -> float:
 # -------- LORA SETUP --------
 lora = serial.Serial(SERIAL_PORT, baudrate=BAUD_RATE, timeout=0.1)
 
+# ⚠ ACHTUNG (zu prüfen mit echter Hardware):
+# receiver.py schaltet das Wio-E5-Modul per AT-Befehl in den LoRa-Empfangsmodus
+# (AT+MODE=TEST / AT+TEST=RXLRPKT). Damit der Empfänger etwas hört, muss der
+# Sender ebenfalls über das Modul SENDEN – beim Wio-E5 im TEST-Modus z.B. mit:
+#     AT+MODE=TEST
+#     AT+TEST=TXLRPKT,"<payload-als-hex>"
+# Aktuell schreibt lora_send() nur Rohdaten auf die serielle Leitung. Das
+# funktioniert nur, wenn das Modul im transparenten Modus läuft – NICHT im
+# TEST-Modus, den der Empfänger einstellt. Sender und Empfänger müssen
+# denselben Modus verwenden, sonst kommt nichts an.
+
 def lora_send(msg: str):
     lora.write((msg + "\r\n").encode())
 

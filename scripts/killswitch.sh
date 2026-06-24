@@ -5,8 +5,8 @@
 # =============================================
 # Folgendes wird rückgängig gemacht:
 #   - Projektordner gelöscht
-#   - UART (enable_uart=1) aus /boot/config.txt entfernt
-#   - I2C  (dtparam=i2c_arm=on) aus /boot/config.txt entfernt
+#   - UART (enable_uart=1) aus der Boot-Konfiguration entfernt
+#   - I2C  (dtparam=i2c_arm=on) aus der Boot-Konfiguration entfernt
 #   - i2c-tools deinstalliert
 #   - Neustart optional
 # =============================================
@@ -27,12 +27,19 @@ echo -e "${RED}╚════════════════════�
 echo ""
 SCRIPT_DIR="$(cd "$(dirname "$(dirname "${BASH_SOURCE[0]}")")" && pwd)"
 
+# Richtigen Pfad zur Boot-Konfiguration finden (Bookworm vs. älter)
+if [ -f /boot/firmware/config.txt ]; then
+    BOOT_CONFIG="/boot/firmware/config.txt"
+else
+    BOOT_CONFIG="/boot/config.txt"
+fi
+
 echo -e "${YELLOW}Projektordner:${NC} $SCRIPT_DIR"
 echo ""
 echo "Folgendes wird durchgeführt:"
 echo "  [1] Projektordner löschen:        $SCRIPT_DIR"
-echo "  [2] UART deaktivieren:            enable_uart=1 aus /boot/config.txt"
-echo "  [3] I2C deaktivieren:             dtparam=i2c_arm=on aus /boot/config.txt"
+echo "  [2] UART deaktivieren:            enable_uart=1 aus $BOOT_CONFIG"
+echo "  [3] I2C deaktivieren:             dtparam=i2c_arm=on aus $BOOT_CONFIG"
 echo "  [4] i2c-tools deinstallieren"
 echo "  [5] Neustart (optional, empfohlen)"
 echo ""
@@ -53,21 +60,21 @@ else
     echo "  Ordner nicht gefunden, übersprungen."
 fi
 
-# ---- [2] UART aus /boot/config.txt entfernen ----
+# ---- [2] UART aus der Boot-Konfiguration entfernen ----
 echo ""
 echo "[2/4] UART deaktivieren..."
-if grep -q "enable_uart=1" /boot/config.txt; then
-    sudo sed -i '/enable_uart=1/d' /boot/config.txt
+if grep -q "enable_uart=1" "$BOOT_CONFIG"; then
+    sudo sed -i '/enable_uart=1/d' "$BOOT_CONFIG"
     echo -e "  ${GREEN}✓${NC} enable_uart=1 entfernt."
 else
     echo "  UART-Eintrag nicht vorhanden, übersprungen."
 fi
 
-# ---- [3] I2C aus /boot/config.txt entfernen ----
+# ---- [3] I2C aus der Boot-Konfiguration entfernen ----
 echo ""
 echo "[3/4] I2C deaktivieren..."
-if grep -q "dtparam=i2c_arm=on" /boot/config.txt; then
-    sudo sed -i '/dtparam=i2c_arm=on/d' /boot/config.txt
+if grep -q "dtparam=i2c_arm=on" "$BOOT_CONFIG"; then
+    sudo sed -i '/dtparam=i2c_arm=on/d' "$BOOT_CONFIG"
     echo -e "  ${GREEN}✓${NC} dtparam=i2c_arm=on entfernt."
 else
     echo "  I2C-Eintrag nicht vorhanden, übersprungen."
